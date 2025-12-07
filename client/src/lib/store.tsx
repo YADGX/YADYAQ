@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 
 export type Role = 'patient' | 'doctor' | 'admin';
 export type RequestStatus = 'pending' | 'accepted' | 'completed';
@@ -48,67 +48,63 @@ interface AppContextType {
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
-const MOCK_REQUESTS: Request[] = [
-  {
-    id: '1',
-    patientId: 'p1',
-    patientName: 'John Doe',
-    title: 'Chest X-Ray Review',
-    description: 'Persistent cough for 3 weeks. X-ray attached.',
-    status: 'pending',
-    createdAt: '2025-05-10',
-    type: 'X-Ray'
-  },
-  {
-    id: '2',
-    patientId: 'p1',
-    patientName: 'John Doe',
-    title: 'Knee MRI Analysis',
-    description: 'Injured while playing soccer. Need second opinion.',
-    status: 'completed',
-    doctorId: 'd1',
-    doctorName: 'Dr. Sarah Smith',
-    report: 'ACL tear confirmed. Surgery recommended.',
-    rating: 5,
-    ratingComment: 'Very detailed and helpful explanation!',
-    createdAt: '2025-04-15',
-    type: 'MRI'
-  },
-  {
-    id: '3',
-    patientId: 'p2',
-    patientName: 'Alice Johnson',
-    title: 'Head CT Scan',
-    description: 'Migraines increasing in frequency.',
-    status: 'accepted',
-    doctorId: 'd1',
-    doctorName: 'Dr. Sarah Smith',
-    createdAt: '2025-05-12',
-    type: 'CT Scan'
-  }
-];
-
-const MOCK_USERS: User[] = [
-  { id: 'd1', name: 'Dr. Sarah Smith', role: 'doctor', approved: true, specialty: 'Radiologist', rating: 4.8, reviewCount: 12 },
-  { id: 'd2', name: 'Dr. James Wilson', role: 'doctor', approved: false, specialty: 'Neurologist', rating: 0, reviewCount: 0 },
-  { id: 'p1', name: 'John Doe', role: 'patient' },
+// Start with empty/admin-only data for dynamic feel
+const INITIAL_USERS: User[] = [
   { id: 'a1', name: 'Admin User', role: 'admin' },
 ];
 
 export function AppProvider({ children }: { children: ReactNode }) {
-  const [currentUser, setCurrentUser] = useState<User | null>(null);
-  const [users, setUsers] = useState<User[]>(MOCK_USERS);
-  const [requests, setRequests] = useState<Request[]>(MOCK_REQUESTS);
+  // Try to load from localStorage first
+  const [currentUser, setCurrentUser] = useState<User | null>(() => {
+    const saved = localStorage.getItem('currentUser');
+    return saved ? JSON.parse(saved) : null;
+  });
 
-  const login = (role: Role, name: string = 'Test User') => {
-    // For prototype, we just pick the first user of that role or create a temp one
-    const existingUser = users.find(u => u.role === role);
+  const [users, setUsers] = useState<User[]>(() => {
+    const saved = localStorage.getItem('users');
+    return saved ? JSON.parse(saved) : INITIAL_USERS;
+  });
+
+  const [requests, setRequests] = useState<Request[]>(() => {
+    const saved = localStorage.getItem('requests');
+    return saved ? JSON.parse(saved) : [];
+  });
+
+  // Persist to localStorage whenever state changes
+  useEffect(() => {
+    localStorage.setItem('users', JSON.stringify(users));
+  }, [users]);
+
+  useEffect(() => {
+    localStorage.setItem('requests', JSON.stringify(requests));
+  }, [requests]);
+
+  useEffect(() => {
+    if (currentUser) {
+      localStorage.setItem('currentUser', JSON.stringify(currentUser));
+    } else {
+      localStorage.removeItem('currentUser');
+    }
+  }, [currentUser]);
+
+  const login = (role: Role, name: string = 'User') => {
+    // Attempt to find existing user first
+    const existingUser = users.find(u => u.role === role && (u.name === name || u.name.toLowerCase() === name.toLowerCase()));
+    
     if (existingUser) {
       setCurrentUser(existingUser);
     } else {
-      const newUser = { id: Math.random().toString(), name, role };
-      setUsers([...users, newUser]);
-      setCurrentUser(newUser);
+      // If patient, auto-create account for demo flow "Login"
+      // If admin, allowing auto-login for demo simplicity 
+      if (role === 'patient' || role === 'admin') {
+         const newUser: User = { id: Math.random().toString(), name, role };
+         setUsers(prev => [...prev, newUser]);
+         setCurrentUser(newUser);
+      } else {
+        // For doctors, we expect them to exist or register
+        // But to keep the "Demo Login" working if they type a random name:
+        alert("User not found. Please register first.");
+      }
     }
   };
 
@@ -124,7 +120,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
        rating: 0,
        reviewCount: 0
      };
-     setUsers([...users, newUser]);
+     setUsers(prev => [...prev, newUser]);
      setCurrentUser(newUser);
   };
 
@@ -140,12 +136,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
       patientId: currentUser.id,
       patientName: currentUser.name,
     };
-    setRequests([newRequest, ...requests]);
+    setRequests(prev => [newRequest, ...prev]);
   };
 
   const acceptRequest = (requestId: string) => {
     if (!currentUser || currentUser.role !== 'doctor') return;
-    setRequests(requests.map(req => 
+    setRequests(prev => prev.map(req => 
       req.id === requestId 
         ? { ...req, status: 'accepted', doctorId: currentUser.id, doctorName: currentUser.name } 
         : req
@@ -153,7 +149,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   };
 
   const submitReport = (requestId: string, report: string) => {
-    setRequests(requests.map(req => 
+    setRequests(prev => prev.map(req => 
       req.id === requestId 
         ? { ...req, status: 'completed', report } 
         : req
@@ -165,12 +161,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
     if (!req || !req.doctorId) return;
 
     // Update request with rating
-    setRequests(requests.map(r => 
+    setRequests(prev => prev.map(r => 
       r.id === requestId ? { ...r, rating, ratingComment: comment } : r
     ));
 
     // Update doctor stats
-    setUsers(users.map(u => {
+    setUsers(prev => prev.map(u => {
       if (u.id === req.doctorId) {
         const currentTotal = (u.rating || 0) * (u.reviewCount || 0);
         const newCount = (u.reviewCount || 0) + 1;
@@ -182,16 +178,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
   };
 
   const approveDoctor = (doctorId: string) => {
-    setUsers(users.map(u => 
+    setUsers(prev => prev.map(u => 
       u.id === doctorId ? { ...u, approved: true } : u
     ));
   };
 
   const rejectDoctor = (doctorId: string) => {
-    // In a real app, this might just mark as rejected or delete. 
-    // For now, we'll remove them from the list or keep them as unapproved?
-    // Let's remove them to simulate rejection/deletion
-    setUsers(users.filter(u => u.id !== doctorId));
+    setUsers(prev => prev.filter(u => u.id !== doctorId));
   };
 
   return (

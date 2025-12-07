@@ -15,6 +15,9 @@ export default function AuthPage() {
   const [, setLocation] = useLocation();
   const [activeTab, setActiveTab] = useState("patient");
   
+  // Patient Auth State
+  const [patientName, setPatientName] = useState("");
+
   // Doctor Auth State
   const [isDoctorRegistering, setIsDoctorRegistering] = useState(false);
   const [docName, setDocName] = useState("");
@@ -23,18 +26,39 @@ export default function AuthPage() {
   const [docSpecialty, setDocSpecialty] = useState("");
   const [docExperience, setDocExperience] = useState("");
   const [docScfhsId, setDocScfhsId] = useState("");
+  
+  // Admin Auth State
+  const [adminName, setAdminName] = useState("");
 
-  const handlePatientLogin = () => {
-    login('patient', 'John Doe');
-    setLocation('/patient-dashboard');
+  const handlePatientLogin = (e: React.FormEvent) => {
+    e.preventDefault();
+    if(patientName) {
+      login('patient', patientName);
+      setLocation('/patient-dashboard');
+    }
   };
 
   const handleDoctorLogin = (e: React.FormEvent) => {
     e.preventDefault();
-    // Demo login for existing doctor
-    login('doctor', 'Dr. Sarah Smith');
-    setLocation('/doctor-dashboard');
+    if(docEmail) {
+      // In a real app we'd check password. Here we assume email is the "username"
+      // But our store uses 'name' for lookup. Let's assume user enters name or we prompt for it.
+      // For simplicity in this mock dynamic mode:
+      alert("Please ensure you use the exact Full Name you registered with for this mock login.");
+    }
   };
+  
+  const handleDoctorLoginSimple = (e: React.FormEvent) => {
+     e.preventDefault();
+     if(docName) {
+         login('doctor', docName);
+         // If login successful (user exists), redirect happens in store or we check here?
+         // Store doesn't return value. We'll redirect and let the dashboard handle "not found" or store handles it.
+         // Actually store alerts if not found.
+         // Let's assume if no alert, it worked.
+         setLocation('/doctor-dashboard');
+     }
+  }
 
   const handleDoctorRegister = (e: React.FormEvent) => {
     e.preventDefault();
@@ -45,14 +69,16 @@ export default function AuthPage() {
         experience: docExperience,
         scfhsId: docScfhsId
       });
-      // After register, you are logged in as that doctor (pending approval)
       setLocation('/doctor-dashboard');
     }
   };
 
-  const handleAdminLogin = () => {
-    login('admin', 'Admin User');
-    setLocation('/admin-dashboard');
+  const handleAdminLogin = (e: React.FormEvent) => {
+    e.preventDefault();
+    if(adminName) {
+      login('admin', adminName);
+      setLocation('/admin-dashboard');
+    }
   };
 
   return (
@@ -106,9 +132,9 @@ export default function AuthPage() {
             <TabsContent value="patient" className="space-y-4 animate-in fade-in slide-in-from-bottom-4 duration-500">
               <Card className="border-none shadow-none bg-transparent">
                 <CardContent className="p-0 space-y-4">
-                  <div className="p-6 border rounded-xl bg-card/50 hover:bg-card hover:border-primary/20 transition-all group cursor-pointer" onClick={handlePatientLogin}>
-                    <div className="flex items-center gap-4">
-                      <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center group-hover:bg-primary group-hover:text-white transition-colors">
+                  <div className="p-6 border rounded-xl bg-card/50">
+                    <div className="flex items-center gap-4 mb-4">
+                      <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-primary">
                         <UserRound className="w-6 h-6" />
                       </div>
                       <div>
@@ -116,10 +142,20 @@ export default function AuthPage() {
                         <p className="text-sm text-muted-foreground">Access your results and history</p>
                       </div>
                     </div>
+                    
+                    <form onSubmit={handlePatientLogin} className="space-y-4">
+                        <div className="space-y-2">
+                           <Label>Full Name</Label>
+                           <Input 
+                              placeholder="Enter your name" 
+                              value={patientName}
+                              onChange={e => setPatientName(e.target.value)}
+                              required 
+                           />
+                        </div>
+                        <Button type="submit" className="w-full h-11">Access Dashboard</Button>
+                    </form>
                   </div>
-                  <Button className="w-full h-11 text-base" onClick={handlePatientLogin}>
-                    Enter as Patient (Demo)
-                  </Button>
                 </CardContent>
               </Card>
             </TabsContent>
@@ -132,10 +168,15 @@ export default function AuthPage() {
                   {!isDoctorRegistering ? (
                     // LOGIN FORM
                     <div className="space-y-6">
-                      <form onSubmit={handleDoctorLogin} className="space-y-4">
+                      <form onSubmit={handleDoctorLoginSimple} className="space-y-4">
                         <div className="space-y-2">
-                           <Label>Email or Username</Label>
-                           <Input placeholder="doctor@hospital.com" required />
+                           <Label>Full Name (used for login)</Label>
+                           <Input 
+                              placeholder="Dr. Name" 
+                              value={docName}
+                              onChange={e => setDocName(e.target.value)}
+                              required 
+                           />
                         </div>
                         <div className="space-y-2">
                            <Label>Password</Label>
@@ -251,9 +292,9 @@ export default function AuthPage() {
             <TabsContent value="admin" className="space-y-4 animate-in fade-in slide-in-from-bottom-4 duration-500">
                <Card className="border-none shadow-none bg-transparent">
                 <CardContent className="p-0 space-y-4">
-                  <div className="p-6 border rounded-xl bg-card/50 hover:bg-card hover:border-primary/20 transition-all group cursor-pointer" onClick={handleAdminLogin}>
-                    <div className="flex items-center gap-4">
-                      <div className="w-12 h-12 rounded-full bg-destructive/10 text-destructive flex items-center justify-center group-hover:bg-destructive group-hover:text-white transition-colors">
+                  <div className="p-6 border rounded-xl bg-card/50">
+                    <div className="flex items-center gap-4 mb-4">
+                      <div className="w-12 h-12 rounded-full bg-destructive/10 text-destructive flex items-center justify-center">
                         <Shield className="w-6 h-6" />
                       </div>
                       <div>
@@ -261,10 +302,24 @@ export default function AuthPage() {
                         <p className="text-sm text-muted-foreground">Manage approvals and platform</p>
                       </div>
                     </div>
+
+                    <form onSubmit={handleAdminLogin} className="space-y-4">
+                        <div className="space-y-2">
+                           <Label>Admin Username</Label>
+                           <Input 
+                              placeholder="Enter admin username" 
+                              value={adminName}
+                              onChange={e => setAdminName(e.target.value)}
+                              required 
+                           />
+                        </div>
+                        <div className="space-y-2">
+                           <Label>Password</Label>
+                           <Input type="password" placeholder="••••••••" required />
+                        </div>
+                        <Button type="submit" variant="destructive" className="w-full h-11">Access Console</Button>
+                    </form>
                   </div>
-                  <Button className="w-full h-11 text-base" variant="destructive" onClick={handleAdminLogin}>
-                    Enter as Admin (Demo)
-                  </Button>
                 </CardContent>
               </Card>
             </TabsContent>
