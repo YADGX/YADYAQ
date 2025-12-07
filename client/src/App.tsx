@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { AppProvider } from "@/lib/store";
 import NotFound from "@/pages/not-found";
 import Layout from "@/components/layout";
+import Home from "@/pages/home";
 import AuthPage from "@/pages/auth";
 import PatientDashboard from "@/pages/patient-dashboard";
 import DoctorDashboard from "@/pages/doctor-dashboard";
@@ -15,7 +16,8 @@ function Router() {
   return (
     <Layout>
       <Switch>
-        <Route path="/" component={AuthPage} />
+        <Route path="/" component={Home} />
+        <Route path="/auth" component={AuthPage} />
         <Route path="/patient-dashboard" component={PatientDashboard} />
         <Route path="/doctor-dashboard" component={DoctorDashboard} />
         <Route path="/admin-dashboard" component={AdminDashboard} />

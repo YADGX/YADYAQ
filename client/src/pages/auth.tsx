@@ -1,14 +1,14 @@
 import { useApp } from "@/lib/store";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useState } from "react";
 import { useLocation } from "wouter";
-import { Activity, UserRound, Stethoscope, Shield } from "lucide-react";
-import heroImage from "@assets/generated_images/clean_medical_abstract_background_with_teal_and_white_waves.png";
+import { Activity, UserRound, Shield } from "lucide-react";
+import heroVideo from "@assets/generated_videos/radiology_scan_visualization_with_blue_tint_and_subtle_motion.mp4";
 
 export default function AuthPage() {
   const { login, registerDoctor } = useApp();
@@ -44,28 +44,42 @@ export default function AuthPage() {
 
   return (
     <div className="min-h-screen grid lg:grid-cols-2">
-      <div className="hidden lg:block relative overflow-hidden bg-primary/10">
-        <div className="absolute inset-0 bg-primary/20 mix-blend-multiply z-10" />
-        <img 
-          src={heroImage} 
-          alt="Medical Technology" 
-          className="absolute inset-0 w-full h-full object-cover"
-        />
-        <div className="absolute inset-0 flex flex-col justify-end p-12 z-20 bg-gradient-to-t from-primary/90 to-transparent text-white">
+      <div className="hidden lg:block relative overflow-hidden bg-black">
+        <video 
+          autoPlay 
+          loop 
+          muted 
+          playsInline
+          className="absolute inset-0 w-full h-full object-cover opacity-60"
+        >
+          <source src={heroVideo} type="video/mp4" />
+        </video>
+        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent z-10" />
+        
+        <div className="absolute inset-0 flex flex-col justify-end p-12 z-20 text-white">
           <div className="flex items-center gap-3 mb-4">
-            <div className="p-3 bg-white/20 backdrop-blur-md rounded-xl">
+            <div className="p-3 bg-white/10 backdrop-blur-md rounded-xl border border-white/20">
               <Activity className="w-8 h-8 text-white" />
             </div>
-            <h1 className="text-4xl font-bold tracking-tight">RadioLink</h1>
+            <h1 className="text-4xl font-bold tracking-tight">YaqeenMed</h1>
           </div>
-          <p className="text-lg text-white/90 max-w-md leading-relaxed">
-            The secure platform connecting patients with top-tier specialists for rapid, accurate radiology reviews.
+          <p className="text-lg text-white/80 max-w-md leading-relaxed">
+            Confidence in every diagnosis. The secure platform connecting patients with top-tier specialists for rapid, accurate radiology reviews.
           </p>
         </div>
       </div>
 
-      <div className="flex items-center justify-center p-6 bg-background">
-        <div className="w-full max-w-md space-y-8">
+      <div className="flex items-center justify-center p-6 bg-background relative">
+        <div className="absolute top-6 left-6 lg:hidden">
+            <div className="flex items-center gap-2">
+              <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-primary-foreground">
+                <Activity className="w-5 h-5" />
+              </div>
+              <span className="font-bold text-xl tracking-tight text-foreground">YaqeenMed</span>
+            </div>
+        </div>
+
+        <div className="w-full max-w-md space-y-8 animate-in fade-in slide-in-from-right-8 duration-500">
           <div className="text-center lg:text-left">
             <h2 className="text-3xl font-bold tracking-tight text-foreground">Welcome back</h2>
             <p className="text-muted-foreground mt-2">Select your portal to continue</p>
