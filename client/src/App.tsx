@@ -3,16 +3,25 @@ import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { AppProvider } from "@/lib/store";
 import NotFound from "@/pages/not-found";
+import Layout from "@/components/layout";
+import AuthPage from "@/pages/auth";
+import PatientDashboard from "@/pages/patient-dashboard";
+import DoctorDashboard from "@/pages/doctor-dashboard";
+import AdminDashboard from "@/pages/admin-dashboard";
 
 function Router() {
   return (
-    <Switch>
-      {/* Add pages below */}
-      {/* <Route path="/" component={Home}/> */}
-      {/* Fallback to 404 */}
-      <Route component={NotFound} />
-    </Switch>
+    <Layout>
+      <Switch>
+        <Route path="/" component={AuthPage} />
+        <Route path="/patient-dashboard" component={PatientDashboard} />
+        <Route path="/doctor-dashboard" component={DoctorDashboard} />
+        <Route path="/admin-dashboard" component={AdminDashboard} />
+        <Route component={NotFound} />
+      </Switch>
+    </Layout>
   );
 }
 
@@ -20,8 +29,10 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
-        <Toaster />
-        <Router />
+        <AppProvider>
+          <Toaster />
+          <Router />
+        </AppProvider>
       </TooltipProvider>
     </QueryClientProvider>
   );
