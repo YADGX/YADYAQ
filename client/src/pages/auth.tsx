@@ -7,22 +7,30 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useState } from "react";
 import { useLocation } from "wouter";
-import { Activity, UserRound, Shield } from "lucide-react";
+import { Activity, UserRound, Shield, Stethoscope } from "lucide-react";
 import heroVideo from "@assets/generated_videos/radiology_scan_visualization_with_blue_tint_and_subtle_motion.mp4";
 
 export default function AuthPage() {
   const { login, registerDoctor } = useApp();
   const [, setLocation] = useLocation();
   const [activeTab, setActiveTab] = useState("patient");
+  
+  // Doctor Auth State
+  const [isDoctorRegistering, setIsDoctorRegistering] = useState(false);
   const [docName, setDocName] = useState("");
+  const [docEmail, setDocEmail] = useState("");
+  const [docPassword, setDocPassword] = useState("");
   const [docSpecialty, setDocSpecialty] = useState("");
+  const [docExperience, setDocExperience] = useState("");
+  const [docScfhsId, setDocScfhsId] = useState("");
 
   const handlePatientLogin = () => {
     login('patient', 'John Doe');
     setLocation('/patient-dashboard');
   };
 
-  const handleDoctorLogin = () => {
+  const handleDoctorLogin = (e: React.FormEvent) => {
+    e.preventDefault();
     // Demo login for existing doctor
     login('doctor', 'Dr. Sarah Smith');
     setLocation('/doctor-dashboard');
@@ -30,8 +38,13 @@ export default function AuthPage() {
 
   const handleDoctorRegister = (e: React.FormEvent) => {
     e.preventDefault();
-    if(docName && docSpecialty) {
-      registerDoctor(docName, docSpecialty);
+    if(docName && docSpecialty && docScfhsId) {
+      registerDoctor({
+        name: docName, 
+        specialty: docSpecialty,
+        experience: docExperience,
+        scfhsId: docScfhsId
+      });
       // After register, you are logged in as that doctor (pending approval)
       setLocation('/doctor-dashboard');
     }
@@ -69,16 +82,7 @@ export default function AuthPage() {
         </div>
       </div>
 
-      <div className="flex items-center justify-center p-6 bg-background relative">
-        <div className="absolute top-6 left-6 lg:hidden">
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-primary-foreground">
-                <Activity className="w-5 h-5" />
-              </div>
-              <span className="font-bold text-xl tracking-tight text-foreground">YaqeenMed</span>
-            </div>
-        </div>
-
+      <div className="flex items-center justify-center p-6 bg-background relative pt-24 lg:pt-6">
         <div className="w-full max-w-md space-y-8 animate-in fade-in slide-in-from-right-8 duration-500">
           <div className="text-center lg:text-left">
             <h2 className="text-3xl font-bold tracking-tight text-foreground">Welcome back</h2>
@@ -98,6 +102,7 @@ export default function AuthPage() {
               </TabsTrigger>
             </TabsList>
 
+            {/* PATIENT TAB */}
             <TabsContent value="patient" className="space-y-4 animate-in fade-in slide-in-from-bottom-4 duration-500">
               <Card className="border-none shadow-none bg-transparent">
                 <CardContent className="p-0 space-y-4">
@@ -119,51 +124,130 @@ export default function AuthPage() {
               </Card>
             </TabsContent>
 
+            {/* DOCTOR TAB */}
             <TabsContent value="doctor" className="space-y-4 animate-in fade-in slide-in-from-bottom-4 duration-500">
               <Card className="border-none shadow-none bg-transparent">
-                <CardContent className="p-0 space-y-6">
-                  <div className="grid gap-4">
-                    <div className="space-y-2">
-                       <Label>Are you a new specialist?</Label>
-                       <form onSubmit={handleDoctorRegister} className="space-y-3 p-4 border rounded-lg bg-card/50">
-                         <Input 
-                            placeholder="Full Name (e.g. Dr. Jane Doe)" 
-                            value={docName}
-                            onChange={e => setDocName(e.target.value)}
-                            required
-                         />
-                         <Select value={docSpecialty} onValueChange={setDocSpecialty} required>
-                           <SelectTrigger>
-                             <SelectValue placeholder="Select Specialty" />
-                           </SelectTrigger>
-                           <SelectContent>
-                             <SelectItem value="Radiologist">Radiologist</SelectItem>
-                             <SelectItem value="Neurologist">Neurologist</SelectItem>
-                             <SelectItem value="Orthopedic">Orthopedic</SelectItem>
-                             <SelectItem value="Cardiologist">Cardiologist</SelectItem>
-                           </SelectContent>
-                         </Select>
-                         <Button type="submit" variant="outline" className="w-full">Register & Login</Button>
-                       </form>
-                    </div>
-                    
-                    <div className="relative">
-                      <div className="absolute inset-0 flex items-center">
-                        <span className="w-full border-t" />
-                      </div>
-                      <div className="relative flex justify-center text-xs uppercase">
-                        <span className="bg-background px-2 text-muted-foreground">Or continue as demo</span>
-                      </div>
-                    </div>
+                <CardContent className="p-0">
+                  
+                  {!isDoctorRegistering ? (
+                    // LOGIN FORM
+                    <div className="space-y-6">
+                      <form onSubmit={handleDoctorLogin} className="space-y-4">
+                        <div className="space-y-2">
+                           <Label>Email or Username</Label>
+                           <Input placeholder="doctor@hospital.com" required />
+                        </div>
+                        <div className="space-y-2">
+                           <Label>Password</Label>
+                           <Input type="password" placeholder="••••••••" required />
+                        </div>
+                        <Button type="submit" className="w-full h-11">Login</Button>
+                      </form>
 
-                    <Button onClick={handleDoctorLogin} className="w-full h-11">
-                      Login as Dr. Sarah Smith (Approved)
-                    </Button>
-                  </div>
+                      <div className="relative">
+                        <div className="absolute inset-0 flex items-center">
+                          <span className="w-full border-t" />
+                        </div>
+                        <div className="relative flex justify-center text-xs uppercase">
+                          <span className="bg-background px-2 text-muted-foreground">New Specialist?</span>
+                        </div>
+                      </div>
+
+                      <Button variant="outline" className="w-full" onClick={() => setIsDoctorRegistering(true)}>
+                        Create Professional Account
+                      </Button>
+                    </div>
+                  ) : (
+                    // REGISTER FORM
+                    <div className="space-y-6">
+                      <div className="flex items-center gap-2 mb-2">
+                        <Button variant="ghost" size="sm" className="h-8 w-8 p-0" onClick={() => setIsDoctorRegistering(false)}>←</Button>
+                        <h3 className="font-semibold">Specialist Registration</h3>
+                      </div>
+                      
+                      <form onSubmit={handleDoctorRegister} className="space-y-4">
+                        <div className="space-y-2">
+                           <Label>Full Name</Label>
+                           <Input 
+                              placeholder="Dr. Jane Doe" 
+                              value={docName} 
+                              onChange={e => setDocName(e.target.value)}
+                              required 
+                           />
+                        </div>
+                        <div className="space-y-2">
+                           <Label>Email</Label>
+                           <Input 
+                              type="email" 
+                              placeholder="doctor@example.com" 
+                              value={docEmail}
+                              onChange={e => setDocEmail(e.target.value)}
+                              required 
+                           />
+                        </div>
+                        
+                        <div className="grid grid-cols-2 gap-4">
+                          <div className="space-y-2">
+                             <Label>Specialty</Label>
+                             <Select value={docSpecialty} onValueChange={setDocSpecialty} required>
+                               <SelectTrigger>
+                                 <SelectValue placeholder="Select" />
+                               </SelectTrigger>
+                               <SelectContent>
+                                 <SelectItem value="Radiologist">Radiologist</SelectItem>
+                                 <SelectItem value="Neurologist">Neurologist</SelectItem>
+                                 <SelectItem value="Orthopedic">Orthopedic</SelectItem>
+                                 <SelectItem value="Cardiologist">Cardiologist</SelectItem>
+                               </SelectContent>
+                             </Select>
+                          </div>
+                          <div className="space-y-2">
+                             <Label>Experience</Label>
+                             <Select value={docExperience} onValueChange={setDocExperience} required>
+                               <SelectTrigger>
+                                 <SelectValue placeholder="Years" />
+                               </SelectTrigger>
+                               <SelectContent>
+                                 <SelectItem value="1-3">1-3 Years</SelectItem>
+                                 <SelectItem value="3-5">3-5 Years</SelectItem>
+                                 <SelectItem value="5-10">5-10 Years</SelectItem>
+                                 <SelectItem value="10+">10+ Years</SelectItem>
+                               </SelectContent>
+                             </Select>
+                          </div>
+                        </div>
+
+                        <div className="space-y-2">
+                           <Label>SCFHS ID</Label>
+                           <Input 
+                              placeholder="License Number" 
+                              value={docScfhsId}
+                              onChange={e => setDocScfhsId(e.target.value)}
+                              required 
+                           />
+                        </div>
+
+                        <div className="space-y-2">
+                           <Label>Password</Label>
+                           <Input 
+                              type="password" 
+                              placeholder="Create a password" 
+                              value={docPassword}
+                              onChange={e => setDocPassword(e.target.value)}
+                              required 
+                           />
+                        </div>
+
+                        <Button type="submit" className="w-full h-11">Submit Application</Button>
+                      </form>
+                    </div>
+                  )}
+
                 </CardContent>
               </Card>
             </TabsContent>
 
+            {/* ADMIN TAB */}
             <TabsContent value="admin" className="space-y-4 animate-in fade-in slide-in-from-bottom-4 duration-500">
                <Card className="border-none shadow-none bg-transparent">
                 <CardContent className="p-0 space-y-4">

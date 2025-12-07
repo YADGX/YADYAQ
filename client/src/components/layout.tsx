@@ -6,8 +6,6 @@ import {
   Activity, 
   LogOut, 
   User, 
-  FileText, 
-  ShieldCheck, 
   Menu
 } from "lucide-react";
 import {
@@ -23,17 +21,9 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   const { currentUser, logout } = useApp();
   const [location] = useLocation();
 
-  // If on home page or auth page, render full width without sidebar/header constraints if needed
-  // For now, we keep the header consistent across all pages except maybe auth
-  const isAuthPage = location === '/auth';
-
-  if (isAuthPage) {
-    return <div className="min-h-screen bg-background">{children}</div>;
-  }
-
   return (
-    <div className="min-h-screen bg-background flex flex-col">
-      <header className="border-b bg-card sticky top-0 z-50/80 backdrop-blur-md">
+    <div className="min-h-screen bg-background flex flex-col pt-16">
+      <header className="border-b bg-card fixed top-0 left-0 right-0 z-50 backdrop-blur-md shadow-sm">
         <div className="container mx-auto px-4 h-16 flex items-center justify-between">
           <Link href="/">
             <div className="flex items-center gap-2 cursor-pointer">
@@ -46,9 +36,11 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 
           <div className="flex items-center gap-4">
             <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-muted-foreground">
-              <Link href="/">
-                <span className={`hover:text-primary transition-colors cursor-pointer ${location === '/' ? 'text-primary' : ''}`}>Home</span>
-              </Link>
+              {location !== '/' && (
+                <Link href="/">
+                  <span className={`hover:text-primary transition-colors cursor-pointer ${location === '/' ? 'text-primary' : ''}`}>Home</span>
+                </Link>
+              )}
               
               {currentUser?.role === 'patient' && (
                 <Link href="/patient-dashboard">

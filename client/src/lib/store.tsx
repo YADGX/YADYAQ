@@ -9,6 +9,8 @@ export interface User {
   role: Role;
   approved?: boolean; // for doctors
   specialty?: string;
+  experience?: string;
+  scfhsId?: string;
   rating?: number;
   reviewCount?: number;
 }
@@ -24,6 +26,7 @@ export interface Request {
   doctorName?: string;
   report?: string;
   rating?: number;
+  ratingComment?: string;
   createdAt: string;
   type: 'X-Ray' | 'MRI' | 'CT Scan' | 'Ultrasound';
 }
@@ -34,12 +37,13 @@ interface AppContextType {
   requests: Request[];
   login: (role: Role, name?: string) => void;
   logout: () => void;
-  registerDoctor: (name: string, specialty: string) => void;
+  registerDoctor: (data: { name: string, specialty: string, experience: string, scfhsId: string }) => void;
   addRequest: (request: Omit<Request, 'id' | 'status' | 'createdAt' | 'patientName' | 'patientId'>) => void;
   acceptRequest: (requestId: string) => void;
   submitReport: (requestId: string, report: string) => void;
-  rateDoctor: (requestId: string, rating: number) => void;
+  rateDoctor: (requestId: string, rating: number, comment?: string) => void;
   approveDoctor: (doctorId: string) => void;
+  rejectDoctor: (doctorId: string) => void;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -66,6 +70,7 @@ const MOCK_REQUESTS: Request[] = [
     doctorName: 'Dr. Sarah Smith',
     report: 'ACL tear confirmed. Surgery recommended.',
     rating: 5,
+    ratingComment: 'Very detailed and helpful explanation!',
     createdAt: '2025-04-15',
     type: 'MRI'
   },
@@ -107,13 +112,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  const registerDoctor = (name: string, specialty: string) => {
+  const registerDoctor = (data: { name: string, specialty: string, experience: string, scfhsId: string }) => {
      const newUser: User = { 
        id: Math.random().toString(), 
-       name, 
+       name: data.name, 
        role: 'doctor', 
        approved: false, 
-       specialty,
+       specialty: data.specialty,
+       experience: data.experience,
+       scfhsId: data.scfhsId,
        rating: 0,
        reviewCount: 0
      };
@@ -153,13 +160,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
     ));
   };
 
-  const rateDoctor = (requestId: string, rating: number) => {
+  const rateDoctor = (requestId: string, rating: number, comment?: string) => {
     const req = requests.find(r => r.id === requestId);
     if (!req || !req.doctorId) return;
 
     // Update request with rating
     setRequests(requests.map(r => 
-      r.id === requestId ? { ...r, rating } : r
+      r.id === requestId ? { ...r, rating, ratingComment: comment } : r
     ));
 
     // Update doctor stats
@@ -180,6 +187,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
     ));
   };
 
+  const rejectDoctor = (doctorId: string) => {
+    // In a real app, this might just mark as rejected or delete. 
+    // For now, we'll remove them from the list or keep them as unapproved?
+    // Let's remove them to simulate rejection/deletion
+    setUsers(users.filter(u => u.id !== doctorId));
+  };
+
   return (
     <AppContext.Provider value={{ 
       currentUser, 
@@ -192,7 +206,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       acceptRequest, 
       submitReport, 
       rateDoctor, 
-      approveDoctor 
+      approveDoctor,
+      rejectDoctor
     }}>
       {children}
     </AppContext.Provider>

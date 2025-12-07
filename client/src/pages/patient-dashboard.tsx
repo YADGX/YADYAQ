@@ -22,7 +22,10 @@ export default function PatientDashboard() {
   const [title, setTitle] = useState("");
   const [type, setType] = useState("X-Ray");
   const [description, setDescription] = useState("");
+  
+  // Rating State
   const [ratingValue, setRatingValue] = useState(5);
+  const [ratingComment, setRatingComment] = useState("");
 
   const myRequests = requests.filter(r => r.patientId === currentUser?.id);
 
@@ -52,8 +55,9 @@ export default function PatientDashboard() {
 
   const handleRating = () => {
     if (selectedRequest) {
-      rateDoctor(selectedRequest.id, ratingValue);
+      rateDoctor(selectedRequest.id, ratingValue, ratingComment);
       setRatingOpen(false);
+      setRatingComment(""); // Reset comment
       toast({
         title: "Doctor Rated",
         description: "Thank you for your feedback!",
@@ -62,7 +66,7 @@ export default function PatientDashboard() {
   };
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-500">
+    <div className="space-y-8 animate-in fade-in duration-500 container mx-auto px-4 py-8">
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold tracking-tight text-foreground">My Health Records</h1>
@@ -179,6 +183,13 @@ export default function PatientDashboard() {
                      <p className="text-sm text-foreground/80">{req.report}</p>
                    </div>
                 )}
+                
+                {req.ratingComment && (
+                  <div className="mt-3 p-3 bg-yellow-50/50 rounded-lg border border-yellow-100 text-sm">
+                    <p className="font-medium text-yellow-700 text-xs mb-1">Your Feedback:</p>
+                    <p className="text-muted-foreground italic">"{req.ratingComment}"</p>
+                  </div>
+                )}
               </CardContent>
               <CardFooter className="pt-3 border-t bg-muted/30 flex justify-between items-center">
                  <div className="flex items-center gap-2">
@@ -221,7 +232,7 @@ export default function PatientDashboard() {
             <DialogTitle>Rate Dr. {selectedRequest?.doctorName}</DialogTitle>
             <DialogDescription>How helpful was the review provided?</DialogDescription>
           </DialogHeader>
-          <div className="flex justify-center py-6 gap-2">
+          <div className="flex justify-center py-4 gap-2">
             {[1, 2, 3, 4, 5].map((star) => (
               <button
                 key={star}
@@ -234,6 +245,15 @@ export default function PatientDashboard() {
                 />
               </button>
             ))}
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="comment">Additional Comments</Label>
+            <Textarea 
+              id="comment"
+              placeholder="Share your experience (optional)..."
+              value={ratingComment}
+              onChange={(e) => setRatingComment(e.target.value)}
+            />
           </div>
           <DialogFooter>
             <Button onClick={handleRating}>Submit Rating</Button>

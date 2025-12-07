@@ -7,7 +7,7 @@ import { Check, X, ShieldCheck, User } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 export default function AdminDashboard() {
-  const { users, approveDoctor } = useApp();
+  const { users, approveDoctor, rejectDoctor } = useApp();
   const { toast } = useToast();
 
   const pendingDoctors = users.filter(u => u.role === 'doctor' && !u.approved);
@@ -21,8 +21,17 @@ export default function AdminDashboard() {
     });
   };
 
+  const handleReject = (id: string, name: string) => {
+    rejectDoctor(id);
+    toast({
+      variant: "destructive",
+      title: "Application Rejected",
+      description: `${name}'s application has been rejected.`,
+    });
+  };
+
   return (
-    <div className="space-y-8 animate-in fade-in duration-500">
+    <div className="space-y-8 animate-in fade-in duration-500 container mx-auto px-4 py-8">
       <div>
         <h1 className="text-3xl font-bold tracking-tight">Admin Console</h1>
         <p className="text-muted-foreground mt-1">Manage platform users and specialist verifications.</p>
@@ -44,7 +53,7 @@ export default function AdminDashboard() {
                <Table>
                  <TableHeader>
                    <TableRow>
-                     <TableHead>Name</TableHead>
+                     <TableHead>Details</TableHead>
                      <TableHead>Specialty</TableHead>
                      <TableHead>Status</TableHead>
                      <TableHead className="text-right">Actions</TableHead>
@@ -53,14 +62,17 @@ export default function AdminDashboard() {
                  <TableBody>
                    {pendingDoctors.map((doc) => (
                      <TableRow key={doc.id}>
-                       <TableCell className="font-medium">{doc.name}</TableCell>
+                       <TableCell>
+                         <div className="font-medium">{doc.name}</div>
+                         <div className="text-xs text-muted-foreground">ID: {doc.scfhsId || 'N/A'} | Exp: {doc.experience || 'N/A'}</div>
+                       </TableCell>
                        <TableCell>{doc.specialty}</TableCell>
                        <TableCell>
                          <Badge variant="outline" className="text-yellow-600 border-yellow-200 bg-yellow-50">Pending</Badge>
                        </TableCell>
                        <TableCell className="text-right">
                          <div className="flex justify-end gap-2">
-                           <Button size="sm" variant="outline" className="text-destructive hover:bg-destructive/10">Reject</Button>
+                           <Button size="sm" variant="outline" className="text-destructive hover:bg-destructive/10" onClick={() => handleReject(doc.id, doc.name)}>Reject</Button>
                            <Button size="sm" onClick={() => handleApprove(doc.id, doc.name)}>Approve</Button>
                          </div>
                        </TableCell>
